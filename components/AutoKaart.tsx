@@ -40,7 +40,9 @@ export default function AutoKaart({
   return (
     <Link
       href={`/aanbod/${auto.slug || auto.id}`}
-      className="group block rounded-none overflow-hidden hover:shadow-2xl transition-all duration-500"
+      // h-full + flex-kolom: elke kaart in een rij even hoog, knop altijd onderaan
+      // (ook als de ene auto een extra regel heeft, zoals "excl. btw").
+      className="group flex flex-col h-full rounded-none overflow-hidden hover:shadow-2xl transition-all duration-500"
       style={{ backgroundColor: "#ffffff" }}
       aria-label={`${auto.merk} ${auto.model}, ${prijs.tekst}${prijs.achtervoegsel ? ` ${prijs.achtervoegsel}` : ""}`}
     >
@@ -109,7 +111,7 @@ export default function AutoKaart({
       </div>
 
       {/* Info */}
-      <div className="p-5">
+      <div className="p-5 flex flex-col flex-1">
         <div className="flex justify-between items-start mb-3 gap-3">
           <div className="min-w-0">
             <p className="text-[10px] tracking-widest uppercase mb-1" style={{ color: "rgba(0,19,55,0.45)", fontFamily: "var(--font-inter)" }}>
@@ -181,7 +183,7 @@ export default function AutoKaart({
         </div>
 
         <div
-          className="block w-full text-center py-3 rounded-none text-sm font-semibold tracking-wide transition-all group-hover:shadow-lg"
+          className="block w-full mt-auto text-center py-3 rounded-none text-sm font-semibold tracking-wide transition-all group-hover:shadow-lg"
           style={{ backgroundColor: "#001337", color: "#ffffff", fontFamily: "var(--font-inter)" }}
         >
           Bekijk voertuig
