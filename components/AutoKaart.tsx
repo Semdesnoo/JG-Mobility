@@ -125,17 +125,21 @@ export default function AutoKaart({
             <p className="text-xl font-bold" style={{ fontFamily: "var(--font-playfair)", color: "#001337" }}>
               {prijs.tekst}
             </p>
-            {prijs.achtervoegsel && (
-              <p className="text-[10px] font-semibold" style={{ fontFamily: "var(--font-inter)", color: "rgba(0,19,55,0.5)" }}>
-                {prijs.achtervoegsel}
-              </p>
-            )}
+            {/* Regels altijd aanwezig (leeg = onzichtbaar): zo is elke kaart even hoog, ook
+                over rijen heen, of er nu "excl. btw" / een leaseprijs bij staat of niet. */}
+            <p className="text-[10px] font-semibold" style={{ fontFamily: "var(--font-inter)", color: "rgba(0,19,55,0.5)" }} aria-hidden={!prijs.achtervoegsel}>
+              {prijs.achtervoegsel || "\u00a0"}
+            </p>
             {/* Naast de koopprijs meteen wat je per maand kwijt bent bij lease. */}
-            {lease !== null && (
-              <p className="text-xs font-semibold mt-1" style={{ fontFamily: "var(--font-inter)", color: "#001337" }}>
-                of {leaseTekst(lease)} <span style={{ color: "rgba(0,19,55,0.5)" }}>p/m lease</span>
-              </p>
-            )}
+            <p className="text-xs font-semibold mt-1" style={{ fontFamily: "var(--font-inter)", color: "#001337" }} aria-hidden={lease === null}>
+              {lease !== null ? (
+                <>
+                  of {leaseTekst(lease)} <span style={{ color: "rgba(0,19,55,0.5)" }}>p/m lease</span>
+                </>
+              ) : (
+                "\u00a0"
+              )}
+            </p>
           </div>
         </div>
 
