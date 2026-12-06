@@ -17,7 +17,7 @@ import {
   Info,
 } from "lucide-react";
 import { type Auto } from "@/lib/autos";
-import { prijsWeergave } from "@/lib/prijs";
+import { prijsWeergave, kmTekst } from "@/lib/prijs";
 import { bodytypeLabel, isBedrijfswagen } from "@/lib/voertuig";
 import { leaseMaandbedrag, leaseTekst, LEASE_VOORWAARDEN } from "@/lib/lease";
 import { motion, AnimatePresence } from "framer-motion";
@@ -504,7 +504,7 @@ export default function AutoDetailClient({
                     staan nu op één regel eronder. */}
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   {[
-                    { label: "Kilometerstand", value: `${auto.km.toLocaleString("nl-NL")} km` },
+                    { label: "Kilometerstand", value: kmTekst(auto.km) },
                     { label: "Bouwjaar", value: String(auto.bouwjaar) },
                     { label: "Brandstof", value: auto.brandstof },
                     { label: "Transmissie", value: auto.transmissie },
@@ -639,7 +639,7 @@ export default function AutoDetailClient({
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2">
                 {[
                   { label: "Bouwjaar", value: String(auto.bouwjaar) },
-                  { label: "Kilometerstand", value: `${auto.km.toLocaleString("nl-NL")} km` },
+                  { label: "Kilometerstand", value: kmTekst(auto.km) },
                   { label: "APK tot", value: auto.apk },
                   // Onderhoud en tellerstand alleen als we er iets over te melden
                   // hebben: een regel "Onderhoudshistorie — onbekend" leest als een

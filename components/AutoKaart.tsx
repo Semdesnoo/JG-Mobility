@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Calendar, Cog, Fuel, Gauge } from "lucide-react";
 import AutoFoto from "@/components/AutoFoto";
 import type { Auto } from "@/lib/autos";
-import { prijsWeergave } from "@/lib/prijs";
+import { prijsWeergave, kmTekst } from "@/lib/prijs";
 import { bodytypeLabel, isMargeAuto, isNieuwBinnen } from "@/lib/voertuig";
 import { leaseMaandbedrag, leaseTekst } from "@/lib/lease";
 
@@ -70,7 +70,16 @@ export default function AutoKaart({
             marineblauw van de site, niet in een opvallende kleur: het is een hint voor wie
             vaker komt kijken, geen uitroepteken. isNieuwBinnen laat verkochte auto's en
             onbetrouwbare datums zelf al vallen (zie lib/voertuig.ts). */}
-        {isNieuwBinnen(auto) && (
+        {auto.demo && !auto.verkocht ? (
+          <div className="absolute top-4 right-4">
+            <span
+              className="text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-none"
+              style={{ backgroundColor: "#001337", color: "#ffffff", fontFamily: "var(--font-inter)", fontWeight: 600 }}
+            >
+              Binnenkort
+            </span>
+          </div>
+        ) : isNieuwBinnen(auto) && (
           <div className="absolute top-4 right-4">
             <span
               className="text-[10px] tracking-widest uppercase px-2.5 py-1 rounded-none"
@@ -172,7 +181,7 @@ export default function AutoKaart({
         <div className="grid grid-cols-2 gap-2 mb-5">
           {[
             { icon: <Calendar size={12} />, label: "Bouwjaar", value: auto.bouwjaar },
-            { icon: <Gauge size={12} />, label: "Kilometerstand", value: `${auto.km.toLocaleString("nl-NL")} km` },
+            { icon: <Gauge size={12} />, label: "Kilometerstand", value: kmTekst(auto.km) },
             { icon: <Fuel size={12} />, label: "Brandstof", value: auto.brandstof },
             { icon: <Cog size={12} />, label: "Transmissie", value: auto.transmissie },
           ].map((spec) => (

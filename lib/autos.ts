@@ -29,6 +29,9 @@ export type Auto = {
   // laat hem weg bij het uitlezen, dus hij staat niet in het aanbod, niet op de homepage,
   // niet in de sitemap, en zijn eigen pagina bestaat niet.
   verborgen?: boolean;
+  // Demo: de auto komt binnenkort binnen, nog niet alles is bekend (prijs/km mogen 0 zijn,
+  // foto is een "Foto's volgen"-afbeelding). De site toont dan "Binnenkort" en "Prijs volgt".
+  demo?: boolean;
   verkocht_op?: string;
   toegevoegd_op?: string;
   // Optionele RDW-extra's (worden door de admin meegestuurd; nog niet overal getoond)

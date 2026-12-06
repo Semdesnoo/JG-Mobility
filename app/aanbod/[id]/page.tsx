@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getAutos, getAutoBySlug, getAutoById } from "@/lib/autos-db";
-import { prijsWeergave } from "@/lib/prijs";
+import { prijsWeergave, kmTekst } from "@/lib/prijs";
 import { bodytypeLabel } from "@/lib/voertuig";
 import AutoDetailClient from "./AutoDetailClient";
 import GerelateerdeVoertuigen from "./GerelateerdeVoertuigen";
@@ -43,7 +43,7 @@ export async function generateMetadata(props: {
   // zoeken op "golf 2019 kopen" en op de plaats waar de auto staat. Dat zijn precies de
   // twee dingen die een zoekresultaat van een advertentie onderscheiden.
   const title = `${auto.merk} ${auto.model} ${auto.bouwjaar} kopen in Barendrecht — ${prijsTekst}`;
-  const description = `Bekijk deze ${auto.merk} ${auto.model} uit ${auto.bouwjaar} met ${auto.km.toLocaleString("nl-NL")} km bij JG Mobility in Barendrecht. Prijs: ${prijsTekst}. ${auto.transmissie} | ${auto.brandstof}${auto.apk && auto.apk !== "Onbekend" ? ` | APK ${auto.apk}` : ""}.`;
+  const description = `Bekijk deze ${auto.merk} ${auto.model} uit ${auto.bouwjaar} met ${kmTekst(auto.km)} kilometerstand bij JG Mobility in Barendrecht. Prijs: ${prijsTekst}. ${auto.transmissie} | ${auto.brandstof}${auto.apk && auto.apk !== "Onbekend" ? ` | APK ${auto.apk}` : ""}.`;
   const url = `${siteUrl}/aanbod/${auto.slug || auto.id}`;
 
   return {
@@ -107,11 +107,7 @@ export default async function AutoDetailPage({ params }: { params: Promise<{ id:
         model: auto.model,
         vehicleModelDate: String(auto.bouwjaar),
         itemCondition: "https://schema.org/UsedCondition",
-        mileageFromOdometer: {
-          "@type": "QuantitativeValue",
-          value: auto.km,
-          unitCode: "KMT",
-        },
+        ...(auto.km > 0 ? { mileageFromOdometer: { "@type": "QuantitativeValue", value: auto.km, unitCode: "KMT" } } : {}),
         fuelType: auto.brandstof,
         // Dezelfde brandstof nog een keer, nu als motorspecificatie: Google leest die
         // bij een Car-vermelding uit `vehicleEngine` en niet uit het losse `fuelType`.
@@ -122,7 +118,8 @@ export default async function AutoDetailPage({ params }: { params: Promise<{ id:
         bodyType: bodytypeLabel(auto),
         ...(heeftDeuren ? { numberOfDoors: deuren } : {}),
         color: auto.kleurExterieur || auto.kleur,
-        offers: {
+        // Demo-auto zonder prijs: geen Offer met €0 naar Google sturen.
+        ...(getoondeP.bedrag > 0 ? { offers: {
           "@type": "Offer",
           // Google wil het bedrag zien dat ook op de pagina staat. Bij een bedrijfswagen
           // is dat het bedrag zonder btw — vandaar de priceSpecification eronder, die
@@ -140,7 +137,7 @@ export default async function AutoDetailPage({ params }: { params: Promise<{ id:
             : "https://schema.org/InStock",
           seller: { "@id": `${siteUrl}/#organization` },
           url: autoUrl,
-        },
+        } } : {}),
         image: auto.fotos?.map(fotoUrl) ?? [],
       },
       {

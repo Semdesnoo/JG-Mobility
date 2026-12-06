@@ -15,6 +15,9 @@ import type { Auto } from "./autos";
 
 export const BTW_TARIEF = 0.21;
 
+/** Kilometerstand voor op de site; bij een demo-auto zonder stand: "Volgt". */
+export const kmTekst = (km: number) => (km > 0 ? `${km.toLocaleString("nl-NL")} km` : "Volgt");
+
 /** Van inclusief naar exclusief. Hele euro's — de site toont geen centen. */
 export const zonderBtw = (inclusief: number) => Math.round(inclusief / (1 + BTW_TARIEF));
 
@@ -39,6 +42,8 @@ export type PrijsWeergave = {
  * getoond wordt, zodat een bestelbus nergens per ongeluk als consumentenprijs langskomt.
  */
 export function prijsWeergave(auto: Pick<Auto, "prijs" | "prijsExclBtw">): PrijsWeergave {
+  // Demo-auto die nog binnen moet komen: prijs staat nog niet vast (0 of leeg).
+  if (!(auto.prijs > 0)) return { bedrag: 0, tekst: "Prijs volgt", achtervoegsel: "", tegenhanger: "" };
   if (!auto.prijsExclBtw) {
     return { bedrag: auto.prijs, tekst: euro(auto.prijs), achtervoegsel: "", tegenhanger: "" };
   }
