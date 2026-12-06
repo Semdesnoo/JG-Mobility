@@ -446,7 +446,7 @@ export default function AutoDetailClient({
                     de prijs nog net wel of net niet in beeld stond. */}
                 <div className="mb-4 pb-5" style={{ borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
                   <p className="text-4xl font-bold text-white" style={{ fontFamily: "var(--font-playfair)" }}>
-                    {prijs.tekst},-
+                    {prijs.tekst}{prijs.bedrag > 0 ? ",-" : ""}
                     {prijs.achtervoegsel && (
                       <span className="text-lg font-semibold ml-2" style={{ color: "rgba(255,255,255,0.55)", fontFamily: "var(--font-inter)" }}>
                         {prijs.achtervoegsel}
@@ -749,7 +749,7 @@ export default function AutoDetailClient({
                 <div className="p-6" style={{ border: "1px solid rgba(0,19,55,0.1)", backgroundColor: "rgba(0,19,55,0.02)" }}>
                   <p className="text-xs tracking-widest uppercase mb-1" style={{ color: "rgba(0,19,55,0.4)", fontFamily: "var(--font-inter)" }}>Aanschafprijs voertuig</p>
                   <p className="text-3xl font-bold" style={{ fontFamily: "var(--font-playfair)", color: "#001337" }}>
-                    {prijs.tekst},-
+                    {prijs.tekst}{prijs.bedrag > 0 ? ",-" : ""}
                     {prijs.achtervoegsel && (
                       <span className="text-base font-semibold ml-2" style={{ color: "rgba(0,19,55,0.45)", fontFamily: "var(--font-inter)" }}>
                         {prijs.achtervoegsel}
