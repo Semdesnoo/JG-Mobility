@@ -48,7 +48,7 @@ export function leaseMogelijk(auto: Pick<Auto, "prijs" | "leaseMogelijk" | "verk
 export function leaseMaandbedrag(
   auto: Pick<Auto, "prijs" | "btw" | "leaseMogelijk" | "verkocht">
 ): number | null {
-  if (!leaseMogelijk(auto) || !(auto.prijs > 0)) return null;
+  if (!leaseMogelijk(auto)) return null;
   const prijs = auto.prijs;
   const btwVooraf = /marge/i.test(auto.btw ?? "") ? 0 : Math.round((prijs * BTW) / (1 + BTW));
   const leasebedrag = prijs - btwVooraf;

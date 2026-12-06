@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, ArrowRight, CheckCircle, CalendarDays } from "lucide-react";
 import type { Auto } from "@/lib/autos";
-import { prijsWeergave, kmTekst } from "@/lib/prijs";
+import { prijsWeergave } from "@/lib/prijs";
 import AppointmentScheduler from "@/components/AppointmentScheduler";
 
 /**
@@ -47,7 +47,7 @@ export default function ContactBlok({
   const interesseMail =
     `mailto:info@jgmobility.nl?subject=Interesse in ${auto.merk} ${auto.model} (${prijsMetBtw})` +
     `&body=Hallo Jimi,%0D%0A%0D%0AIk heb interesse in de ${auto.merk} ${auto.model} uit ${auto.bouwjaar} ` +
-    `(${kmTekst(auto.km)}) voor ${prijsMetBtw}. Kunt u contact met mij opnemen?` +
+    `(${auto.km.toLocaleString("nl-NL")} km) voor ${prijsMetBtw}. Kunt u contact met mij opnemen?` +
     `%0D%0A%0D%0AMet vriendelijke groet,`;
 
   const whatsappBericht = encodeURIComponent(
