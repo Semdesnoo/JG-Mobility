@@ -141,18 +141,27 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Formulier te groot (foto's verkleinen)" }, { status: 413 });
   }
 
-  const naam = formData.get("naam") as string;
-  const email = formData.get("email") as string;
-  const telefoon = formData.get("telefoon") as string;
-  const merk = formData.get("merk") as string;
-  const model = formData.get("model") as string;
-  const bouwjaar = formData.get("bouwjaar") as string;
-  const km = formData.get("km") as string;
-  const vraagprijs = formData.get("vraagprijs") as string;
-  const opmerking = formData.get("opmerking") as string;
+  const veld = (naam: string, max = 160) => {
+    const waarde = formData.get(naam);
+    return typeof waarde === "string" ? waarde.trim().slice(0, max) : "";
+  };
+  const naam = veld("naam");
+  const email = veld("email");
+  const telefoon = veld("telefoon", 40);
+  const merk = veld("merk");
+  const model = veld("model");
+  const bouwjaar = veld("bouwjaar", 10);
+  // Alleen cijfers: "85.000" zou anders als 85 worden gelezen.
+  const km = veld("km", 20).replace(/\D/g, "");
+  const vraagprijs = veld("vraagprijs", 20).replace(/\D/g, "");
+  const opmerking = veld("opmerking", 2000);
+  if (!naam || !merk || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return NextResponse.json({ ok: false, error: "Vul je naam, een geldig e-mailadres en het merk in." }, { status: 400 });
+  }
+  const getal = (cijfers: string) => (cijfers ? parseInt(cijfers, 10).toLocaleString("nl-NL") : "");
   const fotos = (formData.getAll("fotos") as File[]).filter(f => f.size > 0);
 
-  const fotoNamen = fotos.filter(f => f.size > 0).map(f => `• ${f.name} (${(f.size / 1024).toFixed(0)} KB)`).join("<br/>");
+  const fotoNamen = fotos.filter(f => f.size > 0).map(f => `• ${veilig(f.name)} (${(f.size / 1024).toFixed(0)} KB)`).join("<br/>");
 
   const mailHtml = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0;">
@@ -163,41 +172,28 @@ export async function POST(req: NextRequest) {
       <div style="padding: 32px; background: #f8f8f8;">
         <h2 style="color: #001337; font-family: Georgia, serif; font-size: 18px; margin: 0 0 16px;">Aanbieder</h2>
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
-          <tr><td style="padding: 6px 0; font-size: 13px; color: #666; width: 120px;">Naam:</td><td style="padding: 6px 0; font-size: 13px; color: #001337; font-weight: bold;">${naam}</td></tr>
-          <tr><td style="padding: 6px 0; font-size: 13px; color: #666;">E-mail:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;"><a href="mailto:${email}">${email}</a></td></tr>
-          ${telefoon ? `<tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Telefoon:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">${telefoon}</td></tr>` : ""}
+          <tr><td style="padding: 6px 0; font-size: 13px; color: #666; width: 120px;">Naam:</td><td style="padding: 6px 0; font-size: 13px; color: #001337; font-weight: bold;">${veilig(naam)}</td></tr>
+          <tr><td style="padding: 6px 0; font-size: 13px; color: #666;">E-mail:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;"><a href="mailto:${veilig(email)}">${veilig(email)}</a></td></tr>
+          ${telefoon ? `<tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Telefoon:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">${veilig(telefoon)}</td></tr>` : ""}
         </table>
         <h2 style="color: #001337; font-family: Georgia, serif; font-size: 18px; margin: 0 0 16px;">Auto</h2>
         <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
-          <tr><td style="padding: 6px 0; font-size: 13px; color: #666; width: 120px;">Merk & Model:</td><td style="padding: 6px 0; font-size: 13px; color: #001337; font-weight: bold;">${merk} ${model}</td></tr>
-          <tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Bouwjaar:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">${bouwjaar}</td></tr>
-          <tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Kilometerstand:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">${parseInt(km).toLocaleString("nl-NL")} km</td></tr>
-          ${vraagprijs ? `<tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Vraagprijs:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">€${parseInt(vraagprijs).toLocaleString("nl-NL")}</td></tr>` : ""}
+          <tr><td style="padding: 6px 0; font-size: 13px; color: #666; width: 120px;">Merk & Model:</td><td style="padding: 6px 0; font-size: 13px; color: #001337; font-weight: bold;">${veilig(`${merk} ${model}`)}</td></tr>
+          <tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Bouwjaar:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">${veilig(bouwjaar)}</td></tr>
+          <tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Kilometerstand:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">${getal(km)} km</td></tr>
+          ${vraagprijs ? `<tr><td style="padding: 6px 0; font-size: 13px; color: #666;">Vraagprijs:</td><td style="padding: 6px 0; font-size: 13px; color: #001337;">€ ${getal(vraagprijs)}</td></tr>` : ""}
         </table>
-        ${opmerking ? `<div style="padding: 16px; background: white; border-left: 3px solid #001337; border-radius: 0; margin-bottom: 16px;"><p style="font-size: 13px; color: #001337; margin: 0; white-space: pre-wrap;">${opmerking}</p></div>` : ""}
+        ${opmerking ? `<div style="padding: 16px; background: white; border-left: 3px solid #001337; border-radius: 0; margin-bottom: 16px;"><p style="font-size: 13px; color: #001337; margin: 0; white-space: pre-wrap;">${veilig(opmerking)}</p></div>` : ""}
         ${fotoNamen ? `<div style="padding: 16px; background: white; border-radius: 0;"><p style="font-size: 12px; color: #666; margin: 0 0 6px;">Bijgevoegde foto's:</p><p style="font-size: 12px; color: #001337; margin: 0;">${fotoNamen}</p></div>` : ""}
       </div>
     </div>
   `;
 
-  // Stap 1: stuur altijd de hoofdmail (zonder foto's) — gegarandeerde levering
-  const result = await resend.emails.send({
-    from: "JG Mobility Website <noreply@jgmobility.nl>",
-    to: TO_EMAIL,
-    replyTo: email,
-    subject: `Nieuwe consignatie-aanvraag: ${merk} ${model} (${bouwjaar})`,
-    html: mailHtml,
-  });
-  if (result.error) {
-    console.error("Resend fout:", result.error);
-    return NextResponse.json({ ok: false, error: result.error.message }, { status: 500 });
-  }
-
   // Consignatie-aanvraag: sleutels voor blob-pad en database-rij.
   const now = new Date();
   const id = `cos_${Date.now()}`;
-  const datum = now.toLocaleDateString("nl-NL");
-  const tijd = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+  const datum = now.toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" });
+  const tijd = now.toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
 
   // Foto's naar Vercel Blob uploaden zodat ze in het dashboard te bekijken zijn.
   // Zonder token (bijv. lokaal) of bij een fout valt dit netjes weg: de aanvraag en de
@@ -222,69 +218,78 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Sla op in database
+  // Eerst vastleggen: staat hij in het dashboard, dan is de aanvraag niet meer kwijt te raken.
+  let opgeslagen = false;
   try {
     await sql`ALTER TABLE cosignaties ADD COLUMN IF NOT EXISTS fotos JSONB DEFAULT '[]'`.catch(() => null);
     await sql`
       INSERT INTO cosignaties (id, datum, tijd, naam, email, telefoon, merk, model, bouwjaar, km, vraagprijs, opmerking, aantal_fotos, fotos)
-      VALUES (${id}, ${datum}, ${tijd}, ${naam ?? ""}, ${email ?? ""}, ${telefoon ?? ""}, ${merk ?? ""}, ${model ?? ""}, ${bouwjaar ?? ""}, ${km ?? ""}, ${vraagprijs ?? ""}, ${opmerking ?? ""}, ${fotos.length}, ${JSON.stringify(fotoUrls)}::jsonb)
+      VALUES (${id}, ${datum}, ${tijd}, ${naam}, ${email}, ${telefoon}, ${merk}, ${model}, ${bouwjaar}, ${km}, ${vraagprijs}, ${opmerking}, ${fotos.length}, ${JSON.stringify(fotoUrls)}::jsonb)
     `;
-  } catch {
-    // DB opslaan mislukt → mail is al verstuurd, geen blocker
+    opgeslagen = true;
+  } catch (e) {
+    console.error("Consignatie-aanvraag niet opgeslagen:", e);
   }
 
-  // Stap 2: probeer foto's als bijlage in aparte mail — fout hier stopt de bevestiging niet
-  const geldigeFotos = fotos.filter(f => f.size > 0);
-  if (geldigeFotos.length > 0) {
-    try {
-      const bijlagen: { filename: string; content: string }[] = [];
-      let totaal = 0;
-      for (const foto of geldigeFotos) {
-        if (totaal + foto.size > 3.5 * 1024 * 1024) break;
-        totaal += foto.size;
-        const buf = await foto.arrayBuffer();
-        bijlagen.push({ filename: foto.name, content: Buffer.from(buf).toString("base64") });
-      }
-      if (bijlagen.length > 0) {
-        await resend.emails.send({
-          from: "JG Mobility Website <noreply@jgmobility.nl>",
-          to: TO_EMAIL,
-          replyTo: email,
-          subject: `Foto's bij consignatie: ${merk} ${model} (${naam})`,
-          html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0">
-            <div style="background:#001337;padding:20px;text-align:center">
-              <div style="color:#ffffff;font-family:Georgia,serif;font-size:20px;font-weight:bold;letter-spacing:1px">JG Mobility</div>
-              <div style="color:rgba(255,255,255,0.6);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin-top:6px;">Foto's bij consignatie</div>
-            </div>
-            <div style="padding:24px;background:#f8f8f8">
-              <p style="font-family:Arial;font-size:13px;color:#001337;margin:0;">Zie bijlagen voor de foto's van de ${merk} ${model} van ${naam}.</p>
-            </div>
-          </div>`,
-          attachments: bijlagen.map(b => ({ filename: b.filename, content: b.content })),
-        });
-      }
-    } catch {
-      // foto-mail mislukt → hoofdmail is al verstuurd, geen probleem
-    }
+  // De bijlagen klaarmaken voor het antwoord: daarna is het verzoek afgerond.
+  const bijlagen: { filename: string; content: string }[] = [];
+  let totaal = 0;
+  for (const foto of fotos) {
+    if (totaal + foto.size > 3.5 * 1024 * 1024) break;
+    totaal += foto.size;
+    bijlagen.push({ filename: foto.name, content: Buffer.from(await foto.arrayBuffer()).toString("base64") });
   }
 
-  after(() =>
-    stuurBevestigingsmail({
-      naar: email ?? "",
+  const stuurHoofdmail = async () => {
+    const { error } = await resend.emails.send({
+      from: "JG Mobility Website <noreply@jgmobility.nl>",
+      to: TO_EMAIL,
+      replyTo: email,
+      subject: `${opgeslagen ? "" : "NIET IN DASHBOARD, zelf invoeren: "}Nieuwe consignatie-aanvraag: ${merk} ${model} (${bouwjaar})`,
+      html: mailHtml,
+    });
+    if (error) console.error("Resend fout (consignatie):", error);
+    return !error;
+  };
+
+  const stuurFotomail = async () => {
+    if (!bijlagen.length) return;
+    const { error } = await resend.emails.send({
+      from: "JG Mobility Website <noreply@jgmobility.nl>",
+      to: TO_EMAIL,
+      replyTo: email,
+      subject: `Foto's bij consignatie: ${merk} ${model} (${naam})`,
+      html: `<p style="font-family:Arial;font-size:13px;color:#001337">Foto's van de ${veilig(`${merk} ${model}`)} van ${veilig(naam)}.</p>`,
+      attachments: bijlagen,
+    });
+    if (error) console.error("Fotomail bij consignatie mislukt:", error);
+  };
+
+  // Alleen als het dashboard hem niet heeft, hangt alles af van deze mail.
+  if (!opgeslagen && !(await stuurHoofdmail())) {
+    return NextResponse.json({ ok: false, error: "Het versturen lukte niet. Probeer het nog eens." }, { status: 500 });
+  }
+
+  after(async () => {
+    // De klant eerst; een fout in de ene mail houdt de andere niet tegen.
+    await stuurBevestigingsmail({
+      naar: email,
       titel: "Consignatie-aanvraag ontvangen",
       onderwerp: "We hebben je consignatie-aanvraag ontvangen",
       regels: [
-        { label: "Naam", waarde: naam ?? "" },
+        { label: "Naam", waarde: naam },
         { label: "Auto", waarde: [merk, model, bouwjaar].filter(Boolean).join(" ") },
-        { label: "Kilometerstand", waarde: km ? `${parseInt(km, 10).toLocaleString("nl-NL")} km` : "" },
-        { label: "Vraagprijs", waarde: vraagprijs ? `€ ${parseInt(vraagprijs, 10).toLocaleString("nl-NL")}` : "" },
-        { label: "Opmerking", waarde: opmerking ?? "" },
+        { label: "Kilometerstand", waarde: km ? `${getal(km)} km` : "" },
+        { label: "Vraagprijs", waarde: vraagprijs ? `€ ${getal(vraagprijs)}` : "" },
+        { label: "Opmerking", waarde: opmerking },
         { label: "Foto's", waarde: fotos.length ? `${fotos.length} meegestuurd` : "" },
-        { label: "Telefoon", waarde: telefoon ?? "" },
+        { label: "Telefoon", waarde: telefoon },
       ],
       slot: "We bekijken je auto en komen bij je terug met wat we ervoor denken te kunnen vragen en hoe we hem in consignatie nemen.",
-    })
-  );
+    });
+    if (opgeslagen) await stuurHoofdmail().catch((e) => console.error("Consignatiemail mislukt:", e));
+    await stuurFotomail().catch((e) => console.error("Fotomail bij consignatie mislukt:", e));
+  });
 
   return NextResponse.json({ ok: true });
 }

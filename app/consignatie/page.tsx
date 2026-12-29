@@ -395,7 +395,7 @@ export default function ConsignatiePage() {
                   </div>
                   <div>
                     <label style={labelStyle}>Bouwjaar *</label>
-                    <input name="bouwjaar" type="number" required min="1990" max="2026" style={inputStyle} placeholder="bijv. 2021" />
+                    <input name="bouwjaar" type="number" required min="1990" max={new Date().getFullYear() + 1} style={inputStyle} placeholder="bijv. 2021" />
                   </div>
                   <div>
                     <label style={labelStyle}>Kilometerstand *</label>
