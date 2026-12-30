@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
   // mail met bijlagen gaan sowieso door. De publieke blob-URL's zijn dezelfde opslag die
   // het admin-dashboard al gebruikt voor de voorraadfoto's.
   const fotoUrls: string[] = [];
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) {
     for (const foto of fotos) {
       if (fotoUrls.length >= 10) break;
       try {
