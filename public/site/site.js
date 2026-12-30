@@ -83,6 +83,13 @@ if (typeof document !== 'undefined') {
   });
   addEventListener('pageshow', () => wisser.classList.remove('aan'));
 
+  // Na een tik of klik geen focusrand, na Tab of een pijltjestoets wel.
+  const tik = document.documentElement.classList;
+  addEventListener('pointerdown', () => tik.add('tik'), true);
+  addEventListener('keydown', (e) => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) tik.remove('tik'); }, true);
+  // Een gesloten venster geeft de focus terug aan de knop, die dan ingekleurd zou blijven.
+  document.addEventListener('close', () => { if (tik.contains('tik')) document.activeElement.blur(); }, true);
+
   // Vensters (menu, foto's, cookies): de browser regelt focus en Escape zelf.
   document.addEventListener('click', (e) => {
     const open = e.target.closest('[data-open]');
