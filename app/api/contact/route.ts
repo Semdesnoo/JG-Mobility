@@ -2,7 +2,10 @@ import { NextRequest, NextResponse, after } from "next/server";
 import { Resend } from "resend";
 import { put } from "@vercel/blob";
 import sql from "@/lib/db";
+import { randomUUID } from "crypto";
 import { stuurBevestigingsmail, veilig } from "@/lib/bevestigingsmail";
+import { emailGoed, maakAanvraag } from "@/lib/aanvraag";
+import { verwerkAanvraag } from "@/lib/aanvraag-verwerken";
 
 const TO_EMAIL = "info@jgmobility.nl";
 
@@ -30,107 +33,22 @@ export async function POST(req: NextRequest) {
   const contentType = req.headers.get("content-type") || "";
 
   if (contentType.includes("application/json")) {
-    const body = await req.json();
-
-    // Afspraakformulier
-    if (body.type === "appointment") {
-      // `voertuig` komt mee als de planner op de pagina van een auto staat ("Plan een
-      // bezichtiging"); op de contactpagina is hij er niet en blijft de regel weg.
-      const { email, telefoon, datum, tijd, voertuig } = body;
-      const { error: afspraakError } = await resend.emails.send({
-        from: "JG Mobility Website <noreply@jgmobility.nl>",
-        to: TO_EMAIL,
-        replyTo: email,
-        subject: `Nieuwe afspraak: ${datum} om ${tijd}${voertuig ? ` — ${voertuig}` : ""}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0;">
-            <div style="background: #001337; padding: 24px; text-align: center;">
-              <h1 style="color: #ffffff; font-family: Georgia, serif; margin: 0;">JG Mobility</h1>
-              <p style="color: rgba(255,255,255,0.6); font-size: 12px; margin: 8px 0 0;">Nieuwe afspraakverzoek</p>
-            </div>
-            <div style="padding: 32px; background: #f8f8f8;">
-              <table style="width: 100%; border-collapse: collapse;">
-                <tr><td style="padding: 8px 0; font-size: 13px; color: #666; width: 120px;">Datum:</td><td style="padding: 8px 0; font-size: 13px; color: #001337; font-weight: bold;">${datum}</td></tr>
-                <tr><td style="padding: 8px 0; font-size: 13px; color: #666;">Tijd:</td><td style="padding: 8px 0; font-size: 13px; color: #001337; font-weight: bold;">${tijd}</td></tr>
-                ${voertuig ? `<tr><td style="padding: 8px 0; font-size: 13px; color: #666;">Voertuig:</td><td style="padding: 8px 0; font-size: 13px; color: #001337; font-weight: bold;">${veilig(String(voertuig))}</td></tr>` : ""}
-                <tr><td style="padding: 8px 0; font-size: 13px; color: #666;">E-mail:</td><td style="padding: 8px 0; font-size: 13px; color: #001337;"><a href="mailto:${email}">${email}</a></td></tr>
-                ${telefoon ? `<tr><td style="padding: 8px 0; font-size: 13px; color: #666;">Telefoon:</td><td style="padding: 8px 0; font-size: 13px; color: #001337;">${telefoon}</td></tr>` : ""}
-              </table>
-            </div>
-          </div>
-        `,
-      });
-      if (afspraakError) {
-        console.error("Resend fout (afspraak):", afspraakError);
-        return NextResponse.json({ ok: false, error: afspraakError.message }, { status: 500 });
-      }
-
-      // De afspraak staat nog niet vast: Jimi belt of mailt hem na. Dat staat ook met
-      // zoveel woorden in de bevestiging, anders komt er iemand op een tijd die niet kan.
-      after(() =>
-        stuurBevestigingsmail({
-          naar: String(email ?? ""),
-          titel: "Afspraakverzoek ontvangen",
-          onderwerp: "We hebben je afspraakverzoek ontvangen",
-          regels: [
-            { label: "Datum", waarde: String(datum ?? "") },
-            { label: "Tijd", waarde: String(tijd ?? "") },
-            { label: "Voertuig", waarde: String(voertuig ?? "") },
-            { label: "Telefoon", waarde: String(telefoon ?? "") },
-          ],
-          slot: "We bevestigen dit moment zo snel mogelijk. Komt het onverwacht niet uit, dan stellen we meteen een alternatief voor.",
-        })
-      );
-      return NextResponse.json({ ok: true });
-    }
-
-    // Contactformulier
-    const { naam, email, telefoon, bericht } = body;
-
-    const { error: contactError } = await resend.emails.send({
-      from: "JG Mobility Website <noreply@jgmobility.nl>",
-      to: TO_EMAIL,
-      replyTo: email,
-      subject: `Nieuw contactbericht van ${naam}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0;">
-          <div style="background: #001337; padding: 24px; text-align: center;">
-            <h1 style="color: #ffffff; font-family: Georgia, serif; margin: 0;">JG Mobility</h1>
-            <p style="color: rgba(255,255,255,0.6); font-size: 12px; margin: 8px 0 0;">Nieuw contactbericht</p>
-          </div>
-          <div style="padding: 32px; background: #f8f8f8;">
-            <table style="width: 100%; border-collapse: collapse;">
-              <tr><td style="padding: 8px 0; font-size: 13px; color: #666; width: 120px;">Naam:</td><td style="padding: 8px 0; font-size: 13px; color: #001337; font-weight: bold;">${naam}</td></tr>
-              <tr><td style="padding: 8px 0; font-size: 13px; color: #666;">E-mail:</td><td style="padding: 8px 0; font-size: 13px; color: #001337;"><a href="mailto:${email}">${email}</a></td></tr>
-              ${telefoon ? `<tr><td style="padding: 8px 0; font-size: 13px; color: #666;">Telefoon:</td><td style="padding: 8px 0; font-size: 13px; color: #001337;">${telefoon}</td></tr>` : ""}
-            </table>
-            <div style="margin-top: 24px; padding: 16px; background: white; border-left: 3px solid #ffffff; border-radius: 0;">
-              <p style="font-size: 13px; color: #001337; margin: 0; white-space: pre-wrap;">${bericht}</p>
-            </div>
-          </div>
-        </div>
-      `,
+    const b = (await req.json().catch(() => null)) ?? {};
+    const afspraak = b.type === "appointment";
+    const aanvraag = maakAanvraag({
+      id: randomUUID(),
+      soort: afspraak ? "afspraak" : "vraag",
+      dag: b.dag,
+      regels: [
+        ["Dag", b.datum], ["Tijd", b.tijd], ["Interesse in", b.voertuig],
+        ["Vraag", b.bericht], ["Naam", b.naam], ["Telefoon", b.telefoon], ["E-mail", b.email],
+      ],
     });
-
-    if (contactError) {
-      console.error("Resend fout (contact):", contactError);
-      return NextResponse.json({ ok: false, error: contactError.message }, { status: 500 });
+    if (!aanvraag || !emailGoed(aanvraag.email) || !(afspraak ? aanvraag.tijd : aanvraag.bericht)) {
+      return NextResponse.json({ ok: false, error: "Vul alle velden in, met een geldig e-mailadres." }, { status: 400 });
     }
-
-    after(() =>
-      stuurBevestigingsmail({
-        naar: String(email ?? ""),
-        titel: "Bericht ontvangen",
-        onderwerp: "We hebben je bericht ontvangen",
-        regels: [
-          { label: "Naam", waarde: String(naam ?? "") },
-          { label: "Telefoon", waarde: String(telefoon ?? "") },
-          { label: "Je bericht", waarde: String(bericht ?? "") },
-        ],
-      })
-    );
-
-    return NextResponse.json({ ok: true });
+    const gelukt = await verwerkAanvraag(aanvraag);
+    return NextResponse.json({ ok: gelukt }, { status: gelukt ? 200 : 500 });
   }
 
   // Consignatieformulier (multipart/form-data)

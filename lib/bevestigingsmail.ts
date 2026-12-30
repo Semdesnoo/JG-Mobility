@@ -1,4 +1,7 @@
 import { Resend } from "resend";
+import { veilig } from "./veilig";
+
+export { veilig };
 
 /**
  * De ontvangstbevestiging die elk formulier op deze site naar de klant stuurt.
@@ -33,20 +36,6 @@ const TELEFOON = "+31621331374";
 const TELEFOON_WEERGAVE = "+31 6 21331374";
 const WHATSAPP = "https://wa.me/31621331374";
 const EMAIL = "info@jgmobility.nl";
-
-/**
- * Voorkomt dat ingevoerde tekst als HTML in de mail terechtkomt.
- *
- * Staat hier omdat elke mail op deze site hem nodig heeft en dit het bestand is dat ze
- * allemaal al importeren — zie lib/auto-aanvraag.ts en app/api/contact/route.ts.
- */
-export function veilig(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /** Globaal e-mailcontrole — hetzelfde patroon als de formulierroutes gebruiken. */
 const lijktOpEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);

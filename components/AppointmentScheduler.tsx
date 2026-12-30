@@ -129,6 +129,7 @@ export default function AppointmentScheduler({ voertuig }: { voertuig?: string }
           email,
           telefoon: phone,
           datum: formatDateFull(selectedDate),
+          dag: [selectedDate.getFullYear(), selectedDate.getMonth() + 1, selectedDate.getDate()].map((n) => String(n).padStart(2, "0")).join("-"),
           tijd: selectedTime,
           ...(voertuig ? { voertuig } : {}),
         }),

@@ -86,12 +86,14 @@ const labelStyle = {
 export default function ContactClient() {
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [fout, setFout] = useState(false);
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
+    setFout(false);
     const form = e.currentTarget;
-    await fetch("/api/contact", {
+    const res = await fetch("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -101,9 +103,11 @@ export default function ContactClient() {
         telefoon: (form.elements.namedItem("telefoon") as HTMLInputElement).value,
         bericht: (form.elements.namedItem("bericht") as HTMLTextAreaElement).value,
       }),
-    });
+    }).catch(() => null);
     setLoading(false);
-    setSuccess(true);
+    // Alleen "gelukt" zeggen als het echt is aangekomen.
+    if (res?.ok) setSuccess(true);
+    else setFout(true);
   };
 
   return (
@@ -284,6 +288,11 @@ export default function ContactClient() {
                       />
                     </div>
                     <div className="sm:col-span-2">
+                      {fout && (
+                        <p role="alert" className="mb-4 text-sm" style={{ color: "#b91c1c", fontFamily: "var(--font-inter)" }}>
+                          Het versturen lukte niet. Probeer het nog eens, of app ons op +31 6 21331374.
+                        </p>
+                      )}
                       <button
                         type="submit"
                         disabled={loading}
