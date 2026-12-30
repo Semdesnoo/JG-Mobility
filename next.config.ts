@@ -28,8 +28,19 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Adressen van de vorige site. 308, zodat Google de waarde meeneemt.
+  async redirects() {
+    return Object.entries({
+      "/diensten": "/", "/diensten/consignatie": "/consignatie", "/diensten/financiering": "/financial-lease", "/diensten/afleverpakketten": "/aanbod", "/diensten/verkoop": "/aanbod",
+      "/taxatie": "/diensten/inkoop-taxatie", "/leasen": "/financial-lease", "/veelgestelde-vragen": "/faq", "/verkocht": "/recent-verkocht",
+    }).map(([source, destination]) => ({ source, destination, permanent: true }));
+  },
   async headers() {
     return [
+      {
+        source: "/site/:pad*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       {
         source: "/(.*)",
         headers: [

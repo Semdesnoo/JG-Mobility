@@ -1,0 +1,30 @@
+/** De vijf bestelbussen met een eigen pagina. Geen prijzen of voorraadbeloftes: wat er te koop staat komt uit de database. */
+export type Bedrijfswagenmodel = { slug: string; merk: string; naam: string; meervoud: string; oms: string; intro: string; blokken: [string, string][] };
+
+export const modellen: Bedrijfswagenmodel[] = [
+  { slug: "sprinter", merk: "Mercedes-Benz", naam: "Sprinter", meervoud: "Sprinters",
+    oms: "Mercedes-Benz Sprinter kopen in Barendrecht? Lees welke lengte en hoogte bij je werk past en waar je bij een gebruikte Sprinter op let. JG Mobility zoekt mee.",
+    intro: "De Sprinter kom je in bijna elk vak tegen, van bouw en installatie tot koeriers. Daardoor is er veel kennis over en zijn onderdelen goed te krijgen.",
+    blokken: [["Welke uitvoering past bij je?", "Er zijn meerdere lengtes en dakhoogtes, en naast de gesloten bus ook bakwagens, kippers en chassis-cabines. Begin bij wat erin moet. Een hoge bus past niet in elke parkeergarage, en het toegestane totaalgewicht bepaalt of je hem met rijbewijs B mag rijden."],
+      ["Waar let je op bij een gebruikte Sprinter?", "Kijk naar roest rond de wielkasten, deurnaden en achterdeuren. Test de schuifdeur een paar keer en bekijk de laadvloer. Heeft de bus vooral korte stadsritten gereden, vraag dan naar het roetfilter. De onderhoudshistorie zegt meer dan de tellerstand alleen."]] },
+  { slug: "master", merk: "Renault", naam: "Master", meervoud: "Masters",
+    oms: "Renault Master kopen in Barendrecht? Lees alles over lengtes, laadvloer en aandachtspunten bij een gebruikte Master. JG Mobility zoekt met je mee.",
+    intro: "De Master kies je voor ruimte. Door de voorwielaandrijving die de meeste uitvoeringen hebben, ligt de laadvloer laag en laad je makkelijk in.",
+    blokken: [["Welke uitvoering past bij je?", "De Master is er in verschillende lengtes en hoogtes. Vervoer je lange materialen, dan heb je een langere bus nodig. Wil je rechtop staan, kies dan een verhoogd dak. De Opel Movano en Nissan NV400 van dezelfde generatie zijn technisch nauw verwant, dus kijk daar ook naar."],
+      ["Waar let je op bij een gebruikte Master?", "Een bus die zwaar beladen heeft gereden, merk je aan de koppeling en de versnellingsbak. Controleer ook roest bij de achterdeuren en wielkasten, en de staat van de laadvloer. Reed hij veel in de stad, vraag dan naar het roetfilter en de EGR-klep."]] },
+  { slug: "crafter", merk: "Volkswagen", naam: "Crafter", meervoud: "Crafters",
+    oms: "Volkswagen Crafter kopen in Barendrecht? Lees het verschil tussen de generaties en waar je bij een gebruikte Crafter op let. JG Mobility zoekt mee.",
+    intro: "De Crafter is een grote bus die bijna rijdt als een personenauto. Prettig als je er elke dag lang in zit.",
+    blokken: [["Welke generatie kies je?", "De eerste Crafter deelde zijn basis met de Mercedes Sprinter. Sinds 2017 bouwt Volkswagen een eigen model, dat ook als MAN TGE wordt verkocht. Let bij het vergelijken dus op het bouwjaar, want onderdelen en indeling verschillen."],
+      ["Waar let je op bij een gebruikte Crafter?", "Vraag naar het onderhoud en naar de distributie. Heeft de bus een automaat, vraag dan wanneer de olie van de bak is ververst. Bekijk de laadruimte op beschadigingen en maak een proefrit waarbij je ook op snelheid komt."]] },
+  { slug: "transit", merk: "Ford", naam: "Transit", meervoud: "Transits",
+    oms: "Ford Transit of Transit Custom kopen in Barendrecht? Lees het verschil tussen de maten en waar je bij een gebruikte Transit op let. JG Mobility zoekt mee.",
+    intro: "Onder de naam Transit verkoopt Ford bussen in verschillende maten. Van de compacte Connect en de populaire Custom tot de grote Transit.",
+    blokken: [["Transit of Transit Custom?", "De Custom is lager en korter, dus handig in de stad en in de meeste parkeergarages. De grote Transit heeft meer laadruimte en is er met een verhoogd dak. Met een dubbele cabine neem je collega's mee, maar houd je minder laadruimte over."],
+      ["Waar let je op bij een gebruikte Transit?", "Vraag bij de 2.0 EcoBlue-diesel naar het onderhoud van de distributieriem. Controleer ook of de AdBlue-installatie en het roetfilter goed werken. Bekijk de dorpels, wielkasten en laadvloer, en test de trekhaak als je een aanhanger gebruikt."]] },
+  { slug: "vito", merk: "Mercedes-Benz", naam: "Vito", meervoud: "Vito's",
+    oms: "Mercedes-Benz Vito kopen in Barendrecht? Lees welke lengte en aandrijving bij je past en waar je bij een gebruikte Vito op let. JG Mobility zoekt mee.",
+    intro: "De Vito is een middelgrote bus. Groot genoeg voor gereedschap en materiaal, en klein genoeg om in de stad te parkeren.",
+    blokken: [["Welke uitvoering past bij je?", "De Vito is er in drie lengtes en als bestelwagen of met dubbele cabine. Er zijn uitvoeringen met voor-, achter- en vierwielaandrijving. Trek je vaak een aanhanger, let dan op het trekgewicht, want dat verschilt per uitvoering."],
+      ["Waar let je op bij een gebruikte Vito?", "Controleer roest bij de wielkasten, dorpels en achterdeur. Test de schuifdeuren en vraag bij een automaat naar het onderhoud van de bak. Laat bij een diesel ook de AdBlue-installatie en het roetfilter nakijken."]] },
+];

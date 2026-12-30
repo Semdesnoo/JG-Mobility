@@ -33,7 +33,7 @@ export const blogPosts: BlogPost[] = [
     readTime: 6,
     imageQuery: "white delivery van cargo loading",
     excerpt:
-      "BTW of marge, laadruimte, Euro-klasse, financial lease en inruil: de vijf dingen die bepalen of een bedrijfswagen bij je werk past — en wat ze je kosten als je ze verkeerd inschat.",
+      "Btw of marge, laadruimte, emissieklasse, lease en inruil: vijf dingen die bepalen of een bedrijfswagen bij je werk past, en wat een verkeerde keuze kost.",
     sections: [
       {
         heading: "Begin bij het werk, niet bij de bus",
@@ -145,7 +145,7 @@ export const blogPosts: BlogPost[] = [
         body: "Wil je weten wat jouw auto waard is? Neem vrijblijvend contact op voor een gratis taxatie. Wij zijn bereikbaar van maandag tot en met zondag, van 10:00 tot 21:00.",
         links: [
           { label: "Auto aanbieden voor consignatie", href: "/consignatie" },
-          { label: "Zo werkt consignatie", href: "/diensten/consignatie" },
+          { label: "Zo werkt consignatie", href: "/consignatie" },
         ],
       },
     ],
@@ -159,7 +159,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "auto-verkopen-barendrecht",
-    title: "Auto verkopen in Barendrecht: zo doe je dat slim in 2025",
+    title: "Auto verkopen in Barendrecht: zo doe je dat slim",
     date: "2025-04-22",
     category: "Auto verkopen",
     readTime: 4,
@@ -204,7 +204,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "occasion-kopen-tips",
-    title: "Occasion kopen: waar moet je op letten in 2025?",
+    title: "Occasion kopen: waar moet je op letten?",
     date: "2025-05-01",
     category: "Auto kopen",
     readTime: 6,
@@ -213,7 +213,7 @@ export const blogPosts: BlogPost[] = [
       "Een occasion kopen is spannend. Hoe weet je of je een eerlijke prijs betaalt en of de auto in goede staat is? Praktische tips van JG Mobility.",
     sections: [
       {
-        heading: "De occasionmarkt in 2025",
+        heading: "De occasionmarkt",
         body: "De markt voor gebruikte auto's is de afgelopen jaren flink veranderd. Door hogere prijzen voor nieuwe auto's en lange levertijden is de vraag naar kwalitatieve occasions sterk gestegen. Dat maakt het extra belangrijk om goed te weten waar je op moet letten bij de aankoop.",
       },
       {
@@ -230,7 +230,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Eerlijke prijs of risico?",
-        body: "Een auto die veel goedkoper is dan vergelijkbare modellen is vaak geen koopje maar een risico. Let op auto's met onduidelijke historia, een te lage kilometerstand of verkopers die haastig zijn. Bij JG Mobility zijn al onze occasies zorgvuldig geselecteerd en gecontroleerd — je weet precies wat je koopt.",
+        body: "Een auto die veel goedkoper is dan vergelijkbare modellen is vaak geen koopje maar een risico. Let op auto's met onduidelijke historia, een te lage kilometerstand of verkopers die haastig zijn. Bij JG Mobility zijn al onze occasions zorgvuldig geselecteerd en gecontroleerd — je weet precies wat je koopt.",
       },
       {
         heading: "Proefrit altijd verplicht",
@@ -238,7 +238,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Bekijk ons aanbod",
-        body: "Op zoek naar een kwalitatieve occasion in Zuid-Holland? Bekijk het actuele aanbod van JG Mobility. Alle auto's zijn zorgvuldig geselecteerd en verkeren in uitstekende staat.",
+        body: "Op zoek naar een kwalitatieve occasion in Zuid-Holland? Bekijk het actuele aanbod van JG Mobility. Alle auto's zijn zorgvuldig geselecteerd.",
       },
     ],
     keywords: [
