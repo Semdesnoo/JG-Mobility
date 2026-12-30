@@ -110,7 +110,6 @@ export function mailOnderwerp(a: Aanvraag): string {
 }
 
 const CONTACT = ["Naam", "Telefoon", "E-mail"];
-const DASHBOARD = "https://jg-mobility-dashboard.vercel.app/admin/dashboard";
 
 /** De mail aan Jimi. Tabellen en inline stijl, want Outlook kent niets anders. Overal rechte hoeken. */
 export function mailVoorJimi(a: Aanvraag, fotos: string[], melding = ""): string {
@@ -131,6 +130,5 @@ ${melding ? `<p style="margin:0 0 22px;padding:14px 16px;background:#fef3c7;font
 <div>${a.telefoon ? knop(`tel:+${cijfers}`, "Bellen", true) + knop(`https://wa.me/${cijfers}`, "WhatsApp", false) : ""}${a.email ? knop(`mailto:${a.email}`, "E-mailen", false) : ""}</div>
 ${kopje("Wat is er ingevuld")}<table style="width:100%;border-collapse:collapse;border-top:1px solid #e2e8f0">${rijen}</table>
 ${fotos.length ? `${kopje(`Foto's (${fotos.length})`)}<p style="margin:0;font-size:14px;line-height:2">${fotos.map((u, i) => `<a href="${veilig(u)}" style="color:#001337;margin-right:14px;white-space:nowrap">Foto ${i + 1}</a>`).join(" ")}</p>` : ""}
-<p style="margin:28px 0 0"><a href="${DASHBOARD}" style="color:#001337;font-size:14px;font-weight:bold">Open het dashboard</a></p>
 </div></div>`;
 }

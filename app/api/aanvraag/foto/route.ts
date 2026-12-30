@@ -22,7 +22,7 @@ function soortBeeld(b: Buffer): "jpg" | "png" | "webp" | null {
 
 export async function POST(req: Request) {
   const antwoord = (error: string, status: number) => Response.json(error ? { ok: false, error } : { ok: true }, { status, headers: cors(req) });
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return antwoord("Foto's opslaan kan nu niet.", 503);
+  if (!process.env.BLOB_READ_WRITE_TOKEN && !process.env.BLOB_STORE_ID) return antwoord("Foto's opslaan kan nu niet.", 503);
   const vraag = new URL(req.url).searchParams;
   const id = vraag.get("id"), nr = Number(vraag.get("nr"));
   if (!isId(id) || !Number.isInteger(nr) || nr < 1 || nr > MAX_FOTOS) return antwoord("Onbekende foto.", 400);
