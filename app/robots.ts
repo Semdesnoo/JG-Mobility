@@ -16,7 +16,6 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "GoogleOther", allow: "/" },
       // Block training crawlers
       { userAgent: "CCBot", disallow: "/" },
-      { userAgent: "anthropic-ai", disallow: "/" },
     ],
     sitemap: "https://www.jgmobility.nl/sitemap.xml",
   };

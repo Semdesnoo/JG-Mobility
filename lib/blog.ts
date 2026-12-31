@@ -158,51 +158,6 @@ export const blogPosts: BlogPost[] = [
     ],
   },
   {
-    slug: "auto-verkopen-barendrecht",
-    title: "Auto verkopen in Barendrecht: zo doe je dat slim",
-    date: "2025-04-22",
-    category: "Auto verkopen",
-    readTime: 4,
-    imageQuery: "luxury car parked street city",
-    excerpt:
-      "Wil je je auto verkopen in Barendrecht of de regio Rotterdam? Ontdek de slimste manieren en hoe JG Mobility je daarbij helpt.",
-    sections: [
-      {
-        heading: "Auto's verkopen in de regio Rotterdam",
-        body: "De regio Rotterdam — met steden als Barendrecht, Ridderkerk, Dordrecht en Spijkenisse — is een drukke automarkt. Er zijn veel aanbieders, maar ook veel kopers. Hoe zorg je ervoor dat jouw auto opvalt en snel verkocht wordt voor een goede prijs?",
-      },
-      {
-        heading: "Je opties op een rij",
-        body: "Er zijn grofweg drie manieren om je auto te verkopen:",
-        list: [
-          "Zelf via Marktplaats of Facebook Marketplace — maximale opbrengst mogelijk, maar veel tijd en gedoe",
-          "Inruilen bij een dealer — snel en makkelijk, maar vaak ver onder de marktwaarde",
-          "Consignatie via JG Mobility — de beste prijs, zonder het gedoe van zelf verkopen",
-        ],
-      },
-      {
-        heading: "Waarom JG Mobility de slimste keuze is",
-        body: "Bij JG Mobility krijg je het beste van beide werelden. We halen een marktconforme verkoopprijs voor je auto — vergelijkbaar met wat je zelf zou kunnen bereiken — maar zonder dat jij alle moeite hoeft te doen. Geen vreemden over de vloer, geen eindeloos bellen en appen, geen gedoe met koopcontracten.",
-      },
-      {
-        heading: "Snel geld? Direct inkoop is ook mogelijk",
-        body: "Heb je geen tijd om te wachten? Dan kopen we je auto ook direct in. We maken dezelfde dag nog een eerlijk bod op basis van de actuele marktwaarde. Snel, transparant en betrouwbaar.",
-      },
-      {
-        heading: "Gratis taxatie in Barendrecht en omgeving",
-        body: "Benieuwd wat jouw auto waard is? JG Mobility biedt een gratis en vrijblijvende taxatie aan. We komen ook bij je langs in Rotterdam, Ridderkerk, Dordrecht of omgeving. Neem vandaag nog contact op.",
-      },
-    ],
-    keywords: [
-      "auto verkopen Barendrecht",
-      "auto verkopen Rotterdam",
-      "auto verkopen Ridderkerk",
-      "auto verkopen Dordrecht",
-      "auto inkoop Barendrecht",
-      "auto inkoop Rotterdam",
-    ],
-  },
-  {
     slug: "occasion-kopen-tips",
     title: "Occasion kopen: waar moet je op letten?",
     date: "2025-05-01",

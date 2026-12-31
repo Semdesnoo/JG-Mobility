@@ -59,47 +59,47 @@ function model(m: Bedrijfswagenmodel, autos: Auto[]): Pagina {
   };
 }
 
-// Bron: opwegnaarzes.nl, gelezen op 30-12-2026.
+// Bron: opwegnaarzes.nl, gelezen op 31-12-2026.
 const ZESVRAGEN = [
   ["Mag een Euro 5-bestelbus nog een zero-emissiezone in?", "Nee, vanaf 1 januari 2027 niet meer zonder ontheffing. De landelijke overgangsregeling voor emissieklasse 5 loopt op 31 december 2026 af."],
   ["Tot wanneer mag een Euro 6-bestelbus een zero-emissiezone in?", "Tot 1 januari 2029, als de datum van eerste toelating vóór 1 januari 2025 ligt."],
+  ["Ik gebruik mijn bestelbus alleen privé. Geldt de zone dan ook?", "Er is een ontheffing voor bestelauto's die je alleen privé en niet zakelijk gebruikt. Die is verlengd tot 1 januari 2030."],
   ["Mag een nieuwe dieselbus een zero-emissiezone in?", "Nee. Een bestelauto die vanaf 1 januari 2025 voor het eerst op kenteken is gezet, moet uitstootvrij zijn. Er zijn uitzonderingen, bijvoorbeeld voor oldtimers en rolstoelvervoer."],
 ];
 const ZES = (): Pagina => ({
   pad: "/bedrijfswagens/zero-emissiezones", titel: "Zero-emissiezone: welke bestelbus mag er nog in? | JG Mobility", oms: "Euro 5 mag vanaf 1 januari 2027 de zero-emissiezones niet meer in, Euro 6 tot 1 januari 2029. Lees wat dat betekent als je een gebruikte bestelbus koopt.",
   ld: [kruimels([["Bedrijfswagens", "/bedrijfswagens"], ["Zero-emissiezones", "/bedrijfswagens/zero-emissiezones"]]), vragenLd(ZESVRAGEN)],
-  html: schil(`<article class="wrap kopblok lees"><h1>Welke bestelbus mag een zero-emissiezone nog in?</h1><p>Bijgewerkt op 30 december 2026</p>
+  html: schil(`<article class="wrap kopblok lees"><h1>Welke bestelbus mag een zero-emissiezone nog in?</h1><p>Bijgewerkt op 31 december 2026</p>
 <p><b>Kort antwoord:</b> een bestelbus met emissieklasse 5 mag er vanaf 1 januari 2027 niet meer in. Een bus met emissieklasse 6 die vóór 2025 op kenteken is gezet, mag er tot 1 januari 2029 in. Een elektrische bus mag altijd.</p>
 <h2>De regels op een rij</h2><ul><li>Emissieklasse 4 of lager: geen toegang.</li><li>Emissieklasse 5: toegang tot 1 januari 2027.</li><li>Emissieklasse 6, eerste toelating vóór 1 januari 2025: toegang tot 1 januari 2029.</li><li>Eerste toelating vanaf 1 januari 2025: alleen uitstootvrij.</li></ul>
 <p>Deze regels gelden voor bestelauto's tot en met 3.500 kg. Regels kunnen wijzigen. Controleer je kenteken en route daarom altijd op <a href="https://www.opwegnaarzes.nl/" target="_blank" rel="noopener">opwegnaarzes.nl</a>, de officiële site over de zones.</p>
+<h2>Wat verandert er op 1 januari 2027?</h2><ul><li>Emissieklasse 5 mag er zonder ontheffing niet meer in.</li><li>Venlo en Alphen aan den Rijn krijgen een zone. Amersfoort breidt de zone uit.</li><li>In Amsterdam, Den Haag en Utrecht krijg je alleen nog een dagontheffing met minimaal emissieklasse 5.</li><li>De ontheffing voor bestelauto's die je alleen privé gebruikt, loopt door tot 1 januari 2030.</li></ul><p>Bron: <a href="https://www.opwegnaarzes.nl/over-zes/actueel/3372924.aspx" target="_blank" rel="noopener">opwegnaarzes.nl</a>.</p>
+<h2>Je Euro 5-bus verkopen of inruilen</h2><p>Kom je met je bus straks de stad niet meer in, dan kun je hem bij ons <a href="/diensten/inkoop-taxatie">laten taxeren</a> of <a href="/inruilen">inruilen op een nieuwere</a>. Voor iemand die nooit in een zone komt, kan zo'n bus nog prima bruikbaar zijn.</p>
 <h2>Wat is een zero-emissiezone?</h2><p>Een gebied in een stad waar uiteindelijk alleen nog uitstootvrije bestel- en vrachtauto's mogen rijden. Gemeenten bepalen zelf waar de zone ligt. Rotterdam heeft er ook een. Voor personenauto's gelden deze zones niet.</p>
 <h2>Bestaan er ontheffingen?</h2><p>Ja, landelijk en per gemeente. Of jij er een krijgt, hangt af van je voertuig en situatie. Op opwegnaarzes.nl lees je waar je de aanvraag doet.</p>
 <h2>Waar let je op als je een bus koopt?</h2><p>Vraag naar de emissieklasse en de datum van eerste toelating. Kom je nooit in een zone, dan kan een oudere diesel nog jaren een goede keuze zijn. Moet je elke dag de binnenstad van Rotterdam in, dan is de emissieklasse juist belangrijk.</p>
 <p>Bij onze bussen zetten we de emissieklasse uit het RDW-register erbij, als die bekend is. <a href="/bedrijfswagens">Bekijk de bedrijfswagens</a> of <a href="/zoekopdracht">laat Jimi zoeken</a>.</p></article>${vraagblok(ZESVRAGEN)}`),
 });
 
-const AAN_HUIS = ["rotterdam", "ridderkerk", "dordrecht", "spijkenisse", "capelle-aan-den-ijssel"];
 function stadpagina(s: Stad): Pagina {
   const p = `/auto-inkoop/${s.slug}`;
-  const buren = [...steden.filter((x) => x !== s && x.regio === s.regio), ...steden.filter((x) => x !== s && x.regio !== s.regio)];
   const vragen = [
-    [`Hoe verkoop ik mijn auto vanuit ${s.naam}?`, "Je vult je kenteken en kilometerstand in en stuurt eventueel foto's mee. Binnen 24 uur krijg je een bod. Ga je akkoord, dan betalen we direct na de overdracht."],
-    [`Komen jullie naar ${s.naam} voor een taxatie?`, AAN_HUIS.includes(s.slug) ? `Ja, voor een taxatie rijden we graag naar je toe in ${s.naam}. Langskomen in Barendrecht kan ook, op afspraak.` : "Vraag het even na bij Jimi. Een taxatie op afspraak in Barendrecht kan altijd, en met goede foto's kom je online al een heel eind."],
-    ["Wat kost een taxatie?", "Niets. De taxatie is gratis en je zit nergens aan vast."],
+    [`Komen jullie naar ${s.naam} voor een taxatie?`, s.aanHuis ? `Ja, voor een taxatie rijden we graag naar je toe in ${s.naam}. Langskomen in Barendrecht kan ook, op afspraak.` : `Vraag het even na bij Jimi. Een taxatie op afspraak in Barendrecht kan altijd, en met goede foto's kom je online al een heel eind.`],
+    [`Hoe ver is het van ${s.naam} naar JG Mobility?`, `Vanaf het centrum is het ongeveer ${s.km} kilometer. Zonder files doe je daar rond de ${s.min} minuten over. Het adres is Arnhemseweg 10a in Barendrecht.`],
   ];
   return {
-    pad: p, titel: `Auto verkopen ${s.naam}: gratis taxatie | JG Mobility`, oms: `Je auto verkopen in ${s.naam}? Vul je kenteken in en krijg binnen 24 uur een bod van JG Mobility in Barendrecht. Gratis taxatie, ook met schade.`,
+    pad: p, titel: `Auto verkopen ${s.naam}: gratis taxatie | JG Mobility`, oms: `Je auto verkopen in ${s.naam}? ${s.aanHuis ? "We komen voor een taxatie naar je toe." : `JG Mobility zit op ${s.min} minuten rijden.`} Vul je kenteken in en krijg binnen 24 uur een bod. Gratis en vrijblijvend.`,
     ld: [kruimels([["Auto verkopen", "/diensten/inkoop-taxatie"], [s.naam, p]]), { "@type": "Service", name: `Auto inkoop ${s.naam}`, serviceType: "Auto inkoop en taxatie", url: SITE + p, provider: { "@id": `${SITE}/#organization` }, areaServed: { "@type": "City", name: s.naam } }, vragenLd(vragen)],
-    html: schil(`<section class="wrap tweeluik kopblok"><div><h1>Auto verkopen in ${s.naam}</h1><p class="lede">Je hoort binnen 24 uur wat JG Mobility voor je auto biedt. ${AAN_HUIS.includes(s.slug) ? `Voor een taxatie komen we graag naar je toe in ${s.naam}.` : `We zitten in Barendrecht, vlak bij knooppunt Vaanplein, en kopen auto's uit de hele regio.`}</p><ul class="vink">${["Gratis en vrijblijvend", "Alle merken en modellen", "Ook met schade of veel kilometers", "Betaling direct na overdracht"].map((x) => `<li>${icoon("check")}${x}</li>`).join("")}</ul></div><div>${ontwerp.plaatTaxatie}</div></section>
-${uitleg("Kies wat bij je past", [["Direct verkopen", `Snel en zonder gedoe. Je krijgt <a href="/diensten/inkoop-taxatie">een bod op basis van de marktwaarde</a>.`], ["Laten verkopen", `Met <a href="/consignatie">consignatie</a> blijf je rijden tot je auto verkocht is.`], ["Inruilen", `De waarde gaat direct van je volgende auto af. <a href="/inruilen">Vraag een inruilvoorstel aan</a>.`]])}
-${vraagblok(vragen)}<section class="wrap blok lees"><h2>Ook in de buurt</h2><p>${buren.slice(0, 8).map((x) => `<a href="/auto-inkoop/${x.slug}">${x.naam}</a>`).join(", ")}</p></section>`),
+    html: schil(`<section class="wrap tweeluik kopblok"><div><h1>Auto verkopen in ${s.naam}</h1><p class="lede">Je hoort binnen 24 uur wat JG Mobility voor je auto biedt. ${s.aanHuis ? `Voor een taxatie komen we graag naar je toe in ${s.naam}.` : `We zitten in Barendrecht, ongeveer ${s.min} minuten rijden.`}</p><ul class="vink">${["Gratis en vrijblijvend", "Alle merken en modellen", "Ook met schade of veel kilometers", "Betaling direct na overdracht"].map((x) => `<li>${icoon("check")}${x}</li>`).join("")}</ul></div><div>${ontwerp.plaatTaxatie}</div></section>
+<article class="wrap blok lees"><h2>${s.kop}</h2><p>${s.tekst}</p><p>Lees ook <a href="/diensten/inkoop-taxatie">hoe we de prijs bepalen en wat je nodig hebt</a>, bekijk <a href="/consignatie">hoe consignatie werkt</a> of <a href="/inruilen">vraag een inruilvoorstel aan</a>.</p></article>
+${vraagblok(vragen)}<section class="wrap blok lees"><h2>Ook in de buurt</h2><p>${steden.filter((x) => x !== s).map((x) => `<a href="/auto-inkoop/${x.slug}">${x.naam}</a>`).join(", ")}</p></section>`),
   };
 }
 
 function blogpagina(b: BlogPost): Pagina {
   const p = `/blog/${b.slug}`, ander = blogPosts.filter((x) => x !== b).slice(0, 3);
   return {
-    pad: p, titel: `${netjes(b.title)} | JG Mobility`, oms: netjes(b.excerpt), soort: "article",
+    pad: p, titel: b.title.includes("JG Mobility") ? netjes(b.title) : `${netjes(b.title)} | JG Mobility`, oms: netjes(b.excerpt), soort: "article",
     ld: [kruimels([["Blog", "/blog"], [netjes(b.title), p]]), { "@type": "BlogPosting", headline: netjes(b.title), description: netjes(b.excerpt), datePublished: b.date, inLanguage: "nl-NL", mainEntityOfPage: SITE + p, image: `${SITE}/site/img/bus.webp`, author: { "@id": `${SITE}/#organization` }, publisher: { "@id": `${SITE}/#organization` } }],
     html: schil(`<article class="wrap kopblok lees"><h1>${t(b.title)}</h1><p>${formatDate(b.date)}, ${b.readTime} minuten lezen</p><p><b>${t(b.excerpt)}</b></p>
 ${b.sections.map((s) => `${s.heading ? `<h2>${t(s.heading)}</h2>` : ""}<p>${t(s.body)}</p>${s.list ? `<ul>${s.list.map((l) => `<li>${t(l)}</li>`).join("")}</ul>` : ""}${s.links ? `<p>${s.links.map((l) => `<a href="${l.href}">${t(l.label)}</a>`).join("<br>")}</p>` : ""}`).join("")}
@@ -130,7 +130,7 @@ export const paden = [...Object.keys(vast), "/bedrijfswagens", "/bedrijfswagens/
 export async function vind(p: string, autos: Auto[]): Promise<Pagina | string | null> {
   if (Object.hasOwn(vast, p)) {
     const v = vast[p], naamKruimel = v.titel.split(/[:|]/)[0].trim();
-    const extra = p === "/faq" ? [vragenLd(ontwerp.vragen)] : p === "/consignatie" ? [vragenLd(ontwerp.consignatieVragen)] : p === "/aanbod" ? [lijstLd(teKoop(autos))] : [];
+    const extra = p === "/faq" ? [vragenLd(ontwerp.vragen)] : p === "/consignatie" ? [vragenLd(ontwerp.consignatieVragen)] : p === "/diensten/inkoop-taxatie" ? [vragenLd(ontwerp.taxatieVragen)] : p === "/aanbod" ? [lijstLd(teKoop(autos))] : [];
     return { pad: p, ...v, ld: [...(p === "/" ? [] : [kruimels([[naamKruimel, p]])]), ...extra] };
   }
   if (p === "/bedrijfswagens") return bedrijfswagens(autos);

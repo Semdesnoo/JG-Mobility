@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
     return Object.entries({
       "/diensten": "/", "/diensten/consignatie": "/consignatie", "/diensten/financiering": "/financial-lease", "/diensten/afleverpakketten": "/aanbod", "/diensten/verkoop": "/aanbod",
       "/taxatie": "/diensten/inkoop-taxatie", "/leasen": "/financial-lease", "/veelgestelde-vragen": "/faq", "/verkocht": "/recent-verkocht",
+      "/blog/auto-verkopen-barendrecht": "/diensten/inkoop-taxatie", "/auto-inkoop/nissewaard": "/auto-inkoop/spijkenisse",
+      // Bijna gelijke stadspagina's, samengevoegd op 31-12-2026. Zie lib/steden.ts.
+      ...Object.fromEntries(["den-haag", "delft", "leiden", "zoetermeer", "schiedam", "alblasserdam", "papendrecht", "sliedrecht", "gorinchem", "vlaardingen", "maassluis", "hellevoetsluis", "gouda", "alphen-aan-den-rijn", "pijnacker-nootdorp", "lansingerland", "hoeksche-waard", "westland", "waddinxveen"].map((s) => [`/auto-inkoop/${s}`, "/diensten/inkoop-taxatie"])),
     }).map(([source, destination]) => ({ source, destination, permanent: true }));
   },
   async headers() {
