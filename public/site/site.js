@@ -473,7 +473,7 @@ if (typeof document !== 'undefined') {
   const statussen = $$('[data-status]');
   if (statussen.length) {
     const uur = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Amsterdam' }).format());
-    statussen.forEach((s) => { s.textContent = uur >= 10 && uur < 21 ? 'Nu bereikbaar, tot 21:00' : 'Weer bereikbaar vanaf 10:00'; });
+    statussen.forEach((s) => { s.textContent = uur >= 9 && uur < 21 ? 'Nu bereikbaar, tot 21:00' : 'Weer bereikbaar vanaf 09:00'; });
   }
   $$('[data-kopieer]').forEach((b) => b.addEventListener('click', async () => {
     const eerst = b.textContent;

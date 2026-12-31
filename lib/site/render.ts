@@ -223,7 +223,7 @@ const ORGANISATIE = {
   address: { "@type": "PostalAddress", streetAddress: "Arnhemseweg 10a", postalCode: "2994 LA", addressLocality: "Barendrecht", addressRegion: "Zuid-Holland", addressCountry: "NL" },
   geo: { "@type": "GeoCoordinates", latitude: 51.859917, longitude: 4.514032 },
   hasMap: "https://www.google.com/maps/search/?api=1&query=JG+Mobility+Barendrecht",
-  openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "10:00", closes: "21:00" },
+  openingHoursSpecification: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "09:00", closes: "21:00" },
   areaServed: ["Barendrecht", "Rotterdam", "Ridderkerk", "Dordrecht", "Zwijndrecht", "Hendrik-Ido-Ambacht", "Spijkenisse", "Capelle aan den IJssel"].map((name) => ({ "@type": "City", name })),
   founder: { "@type": "Person", name: "Jimi Gaillard" }, priceRange: "€€",
   sameAs: ["https://www.instagram.com/jgmobility/", "https://www.facebook.com/profile.php?id=61588831825340", "https://www.tiktok.com/@jg.mobility"],

@@ -142,7 +142,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Klaar om te starten?",
-        body: "Wil je weten wat jouw auto waard is? Neem vrijblijvend contact op voor een gratis taxatie. Wij zijn bereikbaar van maandag tot en met zondag, van 10:00 tot 21:00.",
+        body: "Wil je weten wat jouw auto waard is? Neem vrijblijvend contact op voor een gratis taxatie. Wij zijn bereikbaar van maandag tot en met zondag, van 09:00 tot 21:00.",
         links: [
           { label: "Auto aanbieden voor consignatie", href: "/consignatie" },
           { label: "Zo werkt consignatie", href: "/consignatie" },
