@@ -11,7 +11,7 @@ import { veilig } from "./veilig";
 
 export const SOORTEN = {
   afspraak: { onderwerp: "Afspraakverzoek via de website", kop: "Nieuw afspraakverzoek", klant: "afspraakverzoek", slot: "Je afspraak staat vast zodra Jimi hem bevestigt. Komt het moment niet uit, dan stelt hij meteen een ander moment voor." },
-  taxatie: { onderwerp: "Taxatieaanvraag via de website", kop: "Nieuwe taxatieaanvraag", klant: "taxatieaanvraag", slot: "Jimi bekijkt je auto en komt bij je terug met een bod. Je beslist zelf of je het aanneemt." },
+  taxatie: { onderwerp: "Taxatieaanvraag via de website", kop: "Nieuwe taxatieaanvraag", klant: "taxatieaanvraag", slot: "We rekenen uit wat wij voor je auto kunnen betalen en mailen je ons inkoopbod. Soms kijkt Jimi eerst zelf mee, dan duurt het iets langer. Je beslist zelf of je het aanneemt." },
   inruil: { onderwerp: "Inruilaanvraag via de website", kop: "Nieuwe inruilaanvraag", klant: "inruilaanvraag", slot: "Jimi bekijkt je auto en neemt contact op met een inruilvoorstel." },
   consignatie: { onderwerp: "Consignatie-aanvraag via de website", kop: "Nieuwe consignatie-aanvraag", klant: "consignatie-aanvraag", slot: "Jimi bekijkt je auto en bespreekt met je wat een realistische vraagprijs is." },
   zoekopdracht: { onderwerp: "Zoekopdracht via de website", kop: "Nieuwe zoekopdracht", klant: "zoekopdracht", slot: "Jimi kijkt mee in zijn netwerk en neemt contact op zodra hij iets passends ziet." },
@@ -109,26 +109,38 @@ export function mailOnderwerp(a: Aanvraag): string {
   return [`${SOORTEN[a.soort].kop}${a.naam ? ` van ${a.naam}` : ""}`, over].filter(Boolean).join(": ").replace(/\s+/g, " ");
 }
 
-const CONTACT = ["Naam", "Telefoon", "E-mail"];
+/** Kop en voet van elke mail van de website. Tabellen en inline stijl, want Outlook kent niets anders. Overal rechte hoeken. */
+export const mailSchil = (titel: string, inhoud: string) => `<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"></head>
+<body style="margin:0;padding:0;background:#e9ebee;font-family:Arial,Helvetica,sans-serif;color:#001337">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e9ebee"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff">
+<tr><td align="center" style="background:#001337;padding:26px 24px"><h1 style="margin:0;font-family:Georgia,serif;font-size:25px;color:#ffffff">JG Mobility</h1><p style="margin:7px 0 0;font-size:13px;color:#c3cbdb">${titel}</p></td></tr>
+<tr><td style="padding:28px">${inhoud}</td></tr>
+<tr><td style="background:#001337;padding:20px 28px;font-size:12px;line-height:1.7;color:#c3cbdb">JG Mobility<br>Arnhemseweg 10a, 2994 LA Barendrecht<br>+31 6 21331374, info@jgmobility.nl</td></tr>
+</table></td></tr></table></body></html>`;
+export const mailKopje = (t: string) => `<p style="margin:28px 0 8px;font-size:16px;font-weight:bold;color:#001337">${t}</p>`;
+export const mailKnop = (href: string, label: string, vol: boolean) =>
+  `<a href="${veilig(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:14px 22px;font-size:14px;font-weight:bold;text-decoration:none;border:1px solid #001337;${vol ? "background:#001337;color:#ffffff" : "background:#ffffff;color:#001337"}">${label}</a>`;
+export const mailTabel = (regels: Regel[]) =>
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border-top:1px solid #dfe3e9">${regels
+    .filter(([, w]) => w)
+    .map(([l, w]) => `<tr><td style="padding:11px 14px 11px 0;border-bottom:1px solid #dfe3e9;font-size:13px;color:#4d5a72;vertical-align:top;width:38%">${veilig(l)}</td><td style="padding:11px 0;border-bottom:1px solid #dfe3e9;font-size:14px;color:#001337;font-weight:bold;white-space:pre-wrap">${veilig(w)}</td></tr>`)
+    .join("")}</table>`;
 
-/** De mail aan Jimi. Tabellen en inline stijl, want Outlook kent niets anders. Overal rechte hoeken. */
+const CONTACT = ["Naam", "Telefoon", "E-mail"];
+/** Kleine versie van een klantfoto, zodat een mail met dertig foto's niet zwaar wordt. */
+const klein = (u: string) => `https://www.jgmobility.nl/_next/image?url=${encodeURIComponent(u)}&amp;w=384&amp;q=75`;
+
+/** De mail aan Jimi: eerst de auto en de klant, dan alles wat is ingevuld. */
 export function mailVoorJimi(a: Aanvraag, fotos: string[], melding = ""): string {
   const cijfers = a.telefoon.replace(/\D/g, "").replace(/^0(?=[1-9])/, "31").replace(/^00/, "");
-  const knop = (href: string, label: string, vol: boolean) =>
-    `<a href="${veilig(href)}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 22px;font-size:14px;font-weight:bold;text-decoration:none;border:1px solid #001337;${vol ? "background:#001337;color:#ffffff" : "background:#ffffff;color:#001337"}">${label}</a>`;
-  const rijen = a.regels
-    .filter(([l]) => !CONTACT.includes(l))
-    .map(([l, w]) => `<tr><td style="padding:11px 16px 11px 0;border-bottom:1px solid #e2e8f0;font-size:13px;color:#5b6578;vertical-align:top;width:150px">${veilig(l)}</td><td style="padding:11px 0;border-bottom:1px solid #e2e8f0;font-size:14px;color:#001337;font-weight:bold;white-space:pre-wrap">${veilig(w)}</td></tr>`)
-    .join("");
-  const kopje = (t: string) => `<p style="margin:28px 0 6px;font-size:16px;font-weight:bold;color:#001337">${t}</p>`;
-  return `<div style="font-family:Arial,sans-serif;max-width:620px;margin:0 auto;border:1px solid #e2e8f0">
-<div style="background:#001337;padding:24px 30px;text-align:center"><h1 style="color:#ffffff;font-family:Georgia,serif;margin:0;font-size:24px">JG Mobility</h1><p style="color:#c3cbdb;font-size:13px;margin:8px 0 0">${SOORTEN[a.soort].kop}</p></div>
-<div style="padding:30px;background:#ffffff">
-${melding ? `<p style="margin:0 0 22px;padding:14px 16px;background:#fef3c7;font-size:14px;line-height:1.5;color:#001337">${veilig(melding)}</p>` : ""}
-<p style="margin:0;font-size:22px;font-weight:bold;color:#001337">${veilig(a.naam || a.email || a.telefoon)}</p>
-<p style="margin:6px 0 18px;font-size:14px;color:#5b6578">${[a.telefoon, a.email].filter(Boolean).map(veilig).join(" &nbsp; ")}</p>
-<div>${a.telefoon ? knop(`tel:+${cijfers}`, "Bellen", true) + knop(`https://wa.me/${cijfers}`, "WhatsApp", false) : ""}${a.email ? knop(`mailto:${a.email}`, "E-mailen", false) : ""}</div>
-${kopje("Wat is er ingevuld")}<table style="width:100%;border-collapse:collapse;border-top:1px solid #e2e8f0">${rijen}</table>
-${fotos.length ? `${kopje(`Foto's (${fotos.length})`)}<p style="margin:0;font-size:14px;line-height:2">${fotos.map((u, i) => `<a href="${veilig(u)}" style="color:#001337;margin-right:14px;white-space:nowrap">Foto ${i + 1}</a>`).join(" ")}</p>` : ""}
-</div></div>`;
+  const auto = autoVanKlant(a);
+  return mailSchil(SOORTEN[a.soort].kop, `${melding ? `<p style="margin:0 0 22px;padding:14px 16px;background:#fef3c7;font-size:14px;line-height:1.5;color:#001337">${veilig(melding)}</p>` : ""}
+${auto || a.kenteken ? `<p style="margin:0 0 12px;font-size:22px;font-weight:bold;color:#001337">${veilig(auto || "Auto van de klant")}</p>${a.kenteken ? `<span style="display:inline-block;background:#003399;color:#ffffff;font-size:11px;font-weight:bold;padding:8px 6px;vertical-align:middle">NL</span><span style="display:inline-block;background:#f7d117;color:#001337;font-size:17px;font-weight:bold;letter-spacing:1px;padding:4px 12px;vertical-align:middle">${veilig(a.kenteken)}</span>` : ""}${a.km ? `<span style="display:inline-block;padding:4px 0 4px 14px;font-size:14px;color:#4d5a72;vertical-align:middle">${veilig(a.km)} km</span>` : ""}<div style="height:26px"></div>` : ""}
+<p style="margin:0;font-size:18px;font-weight:bold;color:#001337">${veilig(a.naam || a.email || a.telefoon)}</p>
+<p style="margin:6px 0 16px;font-size:14px;line-height:1.7;color:#4d5a72">${[a.telefoon, a.email].filter(Boolean).map(veilig).join("<br>")}</p>
+<div>${a.telefoon ? mailKnop(`tel:+${cijfers}`, "Bellen", true) + mailKnop(`https://wa.me/${cijfers}`, "WhatsApp", false) : ""}${a.email ? mailKnop(`mailto:${a.email}`, "E-mailen", false) : ""}</div>
+${mailKopje("Wat is er ingevuld")}${mailTabel(a.regels.filter(([l]) => !CONTACT.includes(l)))}
+${fotos.length ? `${mailKopje(`Foto's (${fotos.length})`)}${fotos.map((u, i) => (i < 9 ? `<a href="${veilig(u)}"><img src="${klein(u)}" width="176" alt="Foto ${i + 1}" style="width:31%;max-width:176px;height:auto;margin:0 1% 8px 0;border:0"></a>` : `<a href="${veilig(u)}" style="color:#001337;font-size:14px;margin-right:14px;white-space:nowrap">Foto ${i + 1}</a>`)).join("")}` : ""}`);
 }

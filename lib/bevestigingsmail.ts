@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { mailKnop, mailKopje, mailSchil, mailTabel } from "./aanvraag";
 import { veilig } from "./veilig";
 
 export { veilig };
@@ -32,9 +33,6 @@ export { veilig };
 /** Hetzelfde afzenderadres als de meldingen naar info@ — één geverifieerd domein bij Resend. */
 const VAN = "JG Mobility Website <noreply@jgmobility.nl>";
 
-const TELEFOON = "+31621331374";
-const TELEFOON_WEERGAVE = "+31 6 21331374";
-const WHATSAPP = "https://wa.me/31621331374";
 const EMAIL = "info@jgmobility.nl";
 
 /** Globaal e-mailcontrole — hetzelfde patroon als de formulierroutes gebruiken. */
@@ -55,13 +53,7 @@ export type Bevestiging = {
   slot?: string;
 };
 
-const STANDAARD_INTRO = "Bedankt voor je aanvraag — we nemen binnen 24 uur contact op.";
-
-const regelHtml = (label: string, waarde: string) =>
-  waarde
-    ? `<tr><td style="padding:7px 12px 7px 0;font-size:13px;color:#666666;vertical-align:top;width:160px">${veilig(label)}</td>` +
-      `<td style="padding:7px 0;font-size:13px;color:#001337;font-weight:bold;white-space:pre-wrap">${veilig(waarde)}</td></tr>`
-    : "";
+const STANDAARD_INTRO = "Bedankt voor je aanvraag. We nemen binnen 24 uur contact op.";
 
 /**
  * Verstuurt de bevestiging. Geeft niets terug en gooit niets: een mislukte bevestiging is
@@ -72,43 +64,11 @@ export async function stuurBevestigingsmail(bevestiging: Bevestiging): Promise<v
   const adres = naar.trim();
   if (!adres || !lijktOpEmail(adres)) return;
 
-  const rijen = regels.map((r) => regelHtml(r.label, r.waarde)).join("");
-
-  const html = `
-    <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:0">
-      <div style="background:#001337;padding:24px 30px;text-align:center"><h1 style="color:#ffffff;font-family:Georgia,serif;margin:0;font-size:24px;font-weight:bold;letter-spacing:.04em">JG Mobility</h1><p style="color:rgba(255,255,255,0.6);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;margin:8px 0 0">${veilig(titel)}</p></div>
-      <div style="padding:30px;background:#f8f8f8;border-radius:0">
-        <p style="font-size:14px;color:#001337;line-height:1.7;margin:0 0 24px">${veilig(intro ?? STANDAARD_INTRO)}</p>
-        ${
-          rijen
-            ? `<p style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#666666;margin:0 0 8px">Wat je hebt doorgegeven</p>
-        <table style="width:100%;border-collapse:collapse;background:#ffffff;border:1px solid #e2e8f0;border-radius:0;padding:4px">
-          ${rijen}
-        </table>`
-            : ""
-        }
-        ${
-          slot
-            ? `<p style="font-size:13px;color:#001337;line-height:1.7;margin:24px 0 0">${veilig(slot)}</p>`
-            : ""
-        }
-        <div style="margin-top:24px;padding:18px;background:#ffffff;border-left:3px solid #001337;border-radius:0">
-          <p style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#666666;margin:0 0 10px">Liever direct contact?</p>
-          <p style="font-size:13px;color:#001337;line-height:1.9;margin:0">
-            Bellen: <a href="tel:${TELEFOON}" style="color:#001337;font-weight:bold">${TELEFOON_WEERGAVE}</a><br />
-            WhatsApp: <a href="${WHATSAPP}" style="color:#001337;font-weight:bold">${TELEFOON_WEERGAVE}</a><br />
-            E-mail: <a href="mailto:${EMAIL}" style="color:#001337;font-weight:bold">${EMAIL}</a>
-          </p>
-        </div>
-      </div>
-      <div style="padding:18px 30px;background:#001337;border-radius:0">
-        <p style="font-size:11px;color:rgba(255,255,255,0.5);line-height:1.7;margin:0">
-          JG Mobility — Bedrijfswagens &amp; Geselecteerde Occasions<br />
-          Arnhemseweg 10a, 2994 LA Barendrecht
-        </p>
-      </div>
-    </div>
-  `;
+  const rijen = regels.map((r): [string, string] => [r.label, r.waarde]).filter(([, w]) => w);
+  const html = mailSchil(veilig(titel), `<p style="margin:0;font-size:15px;line-height:1.7;color:#25324a">${veilig(intro ?? STANDAARD_INTRO)}</p>
+${slot ? `<p style="margin:16px 0 0;font-size:15px;line-height:1.7;color:#25324a">${veilig(slot)}</p>` : ""}
+${rijen.length ? mailKopje("Dit heb je doorgegeven") + mailTabel(rijen) : ""}
+${mailKopje("Liever direct contact?")}${mailKnop("https://wa.me/31621331374", "App Jimi", true)}${mailKnop("tel:+31621331374", "Bellen", false)}`);
 
   try {
     // .trim() op de key: onzichtbare tekens (zoals een BOM) uit het plakken in Vercel

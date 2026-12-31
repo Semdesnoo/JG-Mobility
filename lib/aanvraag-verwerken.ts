@@ -32,20 +32,21 @@ async function kolommen() {
 async function bewaar(a: Aanvraag, fotos: string[], notitie: string): Promise<boolean> {
   await kolommen();
   const fotoJson = JSON.stringify(fotos);
+  const waarde = (label: string) => a.regels.find(([l]) => l === label)?.[1] ?? "";
   if (a.soort === "consignatie") {
     // Consignatie heeft in het dashboard een eigen traject met contract en verkoop.
     const nu = new Date();
     const datum = nu.toLocaleDateString("nl-NL", { timeZone: "Europe/Amsterdam" });
     const tijd = nu.toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
+    const opmerking = [...["Versnellingsbak", "Staat", "Onderhoud"].map((l) => waarde(l) && `${l}: ${waarde(l)}`), a.bericht].filter(Boolean).join("\n");
     const rijen = await sql`
       INSERT INTO cosignaties (id, datum, tijd, naam, email, telefoon, merk, model, bouwjaar, km, kenteken, vraagprijs, opmerking, aantal_fotos, fotos, notitie)
       VALUES (${`web_${a.id}`}, ${datum}, ${tijd}, ${a.naam}, ${a.email}, ${a.telefoon},
         ${a.voertuig.merk || "Auto"}, ${a.voertuig.model || a.kenteken}, ${a.voertuig.jaar}, ${a.km.replace(/\D/g, "")}, ${a.kenteken},
-        ${a.bedrag.replace(/\D/g, "")}, ${a.bericht}, ${fotos.length}, ${fotoJson}::jsonb, ${notitie})
+        ${a.bedrag.replace(/\D/g, "")}, ${opmerking}, ${fotos.length}, ${fotoJson}::jsonb, ${notitie})
       ON CONFLICT (id) DO NOTHING RETURNING id`;
     return rijen.length > 0;
   }
-  const waarde = (label: string) => a.regels.find(([l]) => l === label)?.[1] ?? "";
   const kmTekst = a.km ? `${a.km} km` : "";
   const gegevens = JSON.stringify({ regels: a.regels, dag: a.dag, tijd: a.tijd });
   const rijen = await sql`
